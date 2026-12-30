@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f7f9">
+<title>Study Planner</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#20242b;--muted:#858c98;--line:#e9edf1;--blue:#4263eb;--blue2:#edf1ff;--green:#1b9a70}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+main{max-width:760px;margin:auto;padding:24px 18px 44px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.eyebrow{font-size:12px;color:var(--muted);letter-spacing:.08em}.date{font-size:13px;color:var(--muted)}h1{font-size:27px;margin:5px 0 0;letter-spacing:-1px}.sub{color:var(--muted);font-size:13px;margin-top:7px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 4px 18px #1b263008}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}h2{font-size:16px;margin:0}.tag{font-size:11px;color:var(--blue);background:var(--blue2);padding:6px 9px;border-radius:20px}
+.timer-display{text-align:center;padding:12px 0 18px}.mode{font-size:13px;color:var(--muted)}.clock{font-size:54px;font-weight:700;letter-spacing:-2px;font-variant-numeric:tabular-nums;margin:8px 0}.subject-select{border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:white;color:var(--ink);font-size:14px}
+.controls{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}.btn{border:0;border-radius:12px;padding:12px 20px;font-size:14px;font-weight:650;background:#eef0f4;color:var(--ink);cursor:pointer}.btn.primary{background:var(--blue);color:white;min-width:112px}.btn:active{transform:scale(.98)}.switches{display:flex;justify-content:center;gap:7px;margin:4px 0 16px}.switches button{border:0;background:transparent;color:var(--muted);padding:8px 13px;border-radius:9px;font-size:13px}.switches button.active{background:var(--blue2);color:var(--blue);font-weight:650}
+.progress{height:7px;background:#edf0f4;border-radius:9px;overflow:hidden;margin:8px 0 4px}.bar{height:100%;width:0;background:var(--blue);transition:width .2s}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#f8f9fb;border-radius:14px;padding:13px}.stat small{color:var(--muted);font-size:11px}.stat strong{display:block;font-size:19px;margin-top:5px;font-variant-numeric:tabular-nums}
+.schedule{display:grid;gap:0}.item{display:flex;gap:13px;padding:12px 2px;border-bottom:1px solid var(--line);align-items:center}.item:last-child{border:0}.time{width:105px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}.task{font-size:14px;font-weight:600}.detail{font-size:11px;color:var(--muted);margin-top:3px}.dot{width:8px;height:8px;border-radius:50%;background:var(--blue);flex:none}
+.subject-row{display:flex;align-items:center;gap:10px;margin:13px 0}.subject-row span:first-child{width:52px;font-size:13px}.subject-row strong{width:54px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums}.subject-row .progress{flex:1;margin:0}
+.note{font-size:12px;color:var(--muted);line-height:1.6;margin:12px 0 0}
+@media(max-width:420px){main{padding:20px 14px 36px}.clock{font-size:48px}.card{padding:17px}.time{width:94px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><div><div class="eyebrow">DAILY STUDY ROUTINE</div><h1>Study Planner</h1><div class="sub">오늘의 계획을 차근차근 완성해 봐요.</div></div><div class="date" id="today"></div></div>
+  <section class="card">
+    <div class="section-head"><h2>집중 타이머</h2><span class="tag">실시간 기록</span></div>
+    <div class="switches"><button id="stopMode" class="active" type="button">스톱워치</button><button id="countMode" type="button">카운트다운</button></div>
+    <div class="timer-display">
+      <div class="mode" id="modeLabel">공부 시간을 측정해요</div>
+      <div class="clock" id="clock">00:00:00</div>
+      <select class="subject-select" id="subject">
+        <option>수학</option><option>국어</option><option>영어</option><option>탐구</option>
+      </select>
+      <div id="countSettings" style="display:none;margin-top:12px">
+        <select class="subject-select" id="minutes"><option value="15">15분</option><option value="25" selected>25분</option><option value="30">30분</option><option value="45">45분</option><option value="50">50분</option><option value="60">60분</option><option value="90">90분</option></select>
+      </div>
+    </div>
+    <div class="controls"><button class="btn primary" id="start" type="button">시작</button><button class="btn" id="pause" type="button">일시정지</button><button class="btn" id="reset" type="button">초기화</button></div>
+    <div class="progress"><div class="bar" id="timerBar"></div></div>
+    <p class="note">시작을 누르면 선택한 과목의 공부 시간이 자동으로 기록돼요. 화면을 잠시 벗어나도 돌아오면 경과 시간이 반영됩니다.</p>
+  </section>
+  <section class="card">
+    <div class="section-head"><h2>오늘의 공부 기록</h2><button class="btn" id="clearRecords" type="button" style="padding:7px 10px;font-size:11px">기록 초기화</button></div>
+    <div class="stats">
+      <div class="stat"><small>총 공부 시간</small><strong id="total">0분</strong></div>
+      <div class="stat"><small>목표 시간</small><strong>11시간</strong></div>
+      <div class="stat"><small>달성률</small><strong id="percent">0%</strong></div>
+    </div>
+    <div id="subjects"></div>
+  </section>
+  <section class="card">
+    <div class="section-head"><h2>매일 반복 일정</h2><span class="tag">~ 2월 28일</span></div>
+    <div class="schedule">
+      <div class="item"><span class="time">08:00–09:00</span><div><div class="task">기상 · 아침 · 이동</div><div class="detail">09:00 스터디카페 도착</div></div></div>
+      <div class="item"><span class="time">09:00–10:30</span><span class="dot"></span><div><div class="task">수학</div><div class="detail">집중 공부 · 90분</div></div></div>
+      <div class="item"><span class="time">10:40–12:10</span><span class="dot"></span><div><div class="task">수학</div><div class="detail">집중 공부 · 90분</div></div></div>
+      <div class="item"><span class="time">12:10–13:10</span><div><div class="task">점심 · 휴식</div></div></div>
+      <div class="item"><span class="time">13:10–14:40</span><span class="dot"></span><div><div class="task">국어</div><div class="detail">집중 공부 · 90분</div></div></div>
+      <div class="item"><span class="time">14:50–16:20</span><span class="dot"></span><div><div class="task">수학</div><div class="detail">집중 공부 · 90분</div></div></div>
+      <div class="item"><span class="time">16:30–17:50</span><span class="dot"></span><div><div class="task">국어</div><div class="detail">집중 공부 · 80분</div></div></div>
+      <div class="item"><span class="time">17:50–19:00</span><div><div class="task">저녁 · 휴식</div></div></div>
+      <div class="item"><span class="time">19:00–19:30</span><span class="dot"></span><div><div class="task">수학</div><div class="detail">복습 · 30분</div></div></div>
+      <div class="item"><span class="time">19:40–20:50</span><span class="dot"></span><div><div class="task">국어</div><div class="detail">집중 공부 · 70분</div></div></div>
+      <div class="item"><span class="time">21:00–22:00</span><span class="dot"></span><div><div class="task">탐구</div><div class="detail">개념 강의 · 60분</div></div></div>
+      <div class="item"><span class="time">22:10–23:10</span><span class="dot"></span><div><div class="task">영어</div><div class="detail">단어 · 공부 · 60분</div></div></div>
+      <div class="item"><span class="time">23:10–08:00</span><div><div class="task">귀가 · 취침 준비 · 수면</div><div class="detail">00:00–08:00 수면 8시간</div></div></div>
+    </div>
+  </section>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const today=new Date();$('today').textContent=`${today.getFullYear()}.${String(today.getMonth()+1).padStart(2,'0')}.${String(today.getDate()).padStart(2,'0')}`;
+const keys=['수학','국어','영어','탐구']; let records={}; let mode='stop';let running=false;let startAt=0;let elapsed=0;let endAt=0;let lastTick=0;let raf=0;
+const dayKey=()=>{let d=new Date();return `study-record-${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
+try{records=JSON.parse(localStorage.getItem(dayKey())||'{}')}catch(e){records={}}
+keys.forEach(k=>{if(!Number.isFinite(records[k]))records[k]=0});
+const fmt=s=>{s=Math.max(0,Math.floor(s));let h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;return [h,m,sec].map(v=>String(v).padStart(2,'0')).join(':')};
+const save=()=>localStorage.setItem(dayKey(),JSON.stringify(records));
+const render=()=>{let total=keys.reduce((a,k)=>a+records[k],0);$('total').textContent=total<60?`${Math.floor(total)}초`:`${Math.floor(total/60)}분`; $('percent').textContent=`${Math.min(100,Math.round(total/39600*100))}%`; $('subjects').innerHTML=keys.map(k=>`<div class="subject-row"><span>${k}</span><div class="progress"><div class="bar" style="width:${Math.min(100,records[k]/(k==='수학'?18000:k==='국어'?14400:3600)*100)}%"></div></div><strong>${Math.floor(records[k]/60)}분</strong></div>`).join('')};
+const current=()=>mode==='stop'?elapsed+(running?(Date.now()-startAt)/1000:0):Math.max(0,endAt-Date.now()/1000);
+const draw=()=>{let s=current();$('clock').textContent=fmt(s);if(mode==='count')$('timerBar').style.width=`${Math.max(0,Math.min(100,(1-s/(Number($('minutes').value)*60))*100))}%`;else $('timerBar').style.width='0%';if(mode==='count'&&running&&s<=0){finish();return}if(running)raf=requestAnimationFrame(draw)};
+const addRecord=seconds=>{if(seconds>0){records[$('subject').value]+=seconds;save();render()}};
+const finish=()=>{if(!running)return;let now=Date.now();let used=mode==='stop'?(now-startAt)/1000:(Math.max(0,Number($('minutes').value)*60-(endAt-now/1000)));addRecord(used);running=false;elapsed=0;cancelAnimationFrame(raf);$('start').textContent='시작';$('modeLabel').textContent='타이머가 완료됐어요';$('clock').textContent='00:00:00';$('timerBar').style.width='100%'};
+$('start').onclick=()=>{if(running)return;if(mode==='stop'){startAt=Date.now();running=true;$('modeLabel').textContent='측정 중'}else{let duration=Number($('minutes').value)*60;endAt=Date.now()/1000+duration;running=true;$('modeLabel').textContent='집중 중'}$('start').textContent='실행 중';draw()};
+$('pause').onclick=()=>{if(!running)return;let s=current();if(mode==='stop'){elapsed=s;addRecord(s)}else{let used=Number($('minutes').value)*60-s;addRecord(used);elapsed=s;endAt=Date.now()/1000+s}running=false;cancelAnimationFrame(raf);$('start').textContent='계속';$('modeLabel').textContent='일시정지';$('clock').textContent=fmt(s)};
+$('reset').onclick=()=>{if(running){let s=current();if(mode==='stop')addRecord(s);else addRecord(Number($('minutes').value)*60-s)}running=false;elapsed=0;endAt=0;cancelAnimationFrame(raf);$('clock').textContent='00:00:00';$('timerBar').style.width='0%';$('start').textContent='시작';$('modeLabel').textContent=mode==='stop'?'공부 시간을 측정해요':'집중 시간을 설정해요'};
+$('stopMode').onclick=()=>setMode('stop');$('countMode').onclick=()=>setMode('count');
+function setMode(m){if(running){alert('타이머를 먼저 일시정지하거나 초기화해 주세요.');return}mode=m;elapsed=0;$('stopMode').classList.toggle('active',m==='stop');$('countMode').classList.toggle('active',m==='count');$('countSettings').style.display=m==='count'?'block':'none';$('modeLabel').textContent=m==='stop'?'공부 시간을 측정해요':'집중 시간을 설정해요';$('clock').textContent=m==='stop'?'00:00:00':fmt(Number($('minutes').value)*60);$('timerBar').style.width='0%'}
+$('minutes').onchange=()=>{if(!running&&mode==='count')$('clock').textContent=fmt(Number($('minutes').value)*60)};
+$('clearRecords').onclick=()=>{if(confirm('오늘의 공부 기록을 모두 초기화할까요?')){keys.forEach(k=>records[k]=0);save();render()}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&running)draw()});
+render();
+})();
+</script>
+</body></html>
